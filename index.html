@@ -1,1 +1,242 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hindi AI Story Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;background:#17243a}
+header h1{margin:0;color:#ffc66d}
+header p{color:#bdc9dc}
+main{max-width:1000px;margin:20px auto;padding:15px}
+.card{background:#1b2940;padding:18px;border-radius:15px;margin-bottom:18px}
+textarea{width:100%;height:190px;background:#101827;color:white;border:1px solid #53647e;border-radius:10px;padding:14px;font-size:17px;line-height:1.7}
+button,select{padding:12px;border:0;border-radius:9px;margin:5px;font-weight:bold}
+button{background:#ffc66d;color:#171717;cursor:pointer}
+button.secondary{background:#344967;color:white}
+select{background:#101827;color:white;border:1px solid #53647e}
+#scenes{line-height:1.7}
+.scene{padding:12px;border-bottom:1px solid #42516a}
+canvas{width:100%;background:#17243a;border-radius:12px;margin-top:10px}
+#status{color:#ffd58d;min-height:25px}
+label{display:block;margin:12px 0 5px}
+@media(max-width:600px){main{padding:10px}button{width:100%;margin:5px 0}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 Hindi AI Story Studio</h1>
+<p>अपनी कहानी को दृश्यों में बदलें</p>
+</header>
+
+<main>
+<div class="card">
+<h2>✍️ अपनी कहानी लिखें</h2>
+<textarea id="story" placeholder="यहाँ अपनी हिंदी कहानी लिखें..."></textarea>
+<br>
+<button onclick="sample()">Sample Story</button>
+<button onclick="makeScenes()">दृश्य बनाएं</button>
+</div>
+
+<div class="card">
+<h2>🎙️ Hindi Voice Studio</h2>
+<label>आवाज़ चुनें</label>
+<select id="voice"></select>
+<div>
+<button onclick="speakAll()">▶ पूरी कहानी सुनें</button>
+<button class="secondary" onclick="stopVoice()">आवाज़ रोकें</button>
+</div>
+<p id="status">कहानी लिखकर दृश्य बनाएं।</p>
+</div>
+
+<div class="card">
+<h2>📖 कहानी के दृश्य</h2>
+<div id="scenes">अभी कोई दृश्य नहीं है।</div>
+</div>
+
+<div class="card">
+<h2>🎥 Video Studio</h2>
+<label>वीडियो Format</label>
+<select id="format" onchange="resizeCanvas()">
+<option value="16:9">YouTube 16:9</option>
+<option value="9:16">YouTube Shorts 9:16</option>
+</select>
+<canvas id="video" width="1280" height="720"></canvas>
+<br>
+<button onclick="exportVideo()">वीडियो डाउनलोड करें</button>
+<p style="color:#bdc9dc;font-size:13px">
+यह Export टेक्स्ट-आधारित WebM वीडियो है। इसमें आवाज़ शामिल नहीं होगी।
+</p>
+</div>
+</main>
+
+<script>
+let scenes=[];
+let voices=[];
+let current=0;
+let timer=null;
+
+const canvas=document.getElementById("video");
+const ctx=canvas.getContext("2d");
+
+function loadVoices(){
+ voices=speechSynthesis.getVoices();
+ const select=document.getElementById("voice");
+ select.innerHTML="";
+ const hindi=voices.filter(v=>v.lang.toLowerCase().includes("hi"));
+ const list=hindi.length?hindi:voices;
+ list.forEach((v,i)=>{
+  const option=document.createElement("option");
+  option.value=voices.indexOf(v);
+  option.textContent=v.name+" ("+v.lang+")";
+  select.appendChild(option);
+ });
+ if(!hindi.length){
+  document.getElementById("status").textContent=
+  "इस डिवाइस पर Hindi voice नहीं मिली। Chrome में Hindi voice उपलब्ध कराएं।";
+ }
+}
+speechSynthesis.onvoiceschanged=loadVoices;
+loadVoices();
+
+function sample(){
+ document.getElementById("story").value=
+ "एक छोटे से गाँव में आरव नाम का लड़का रहता था। उसे आसमान में चमकते तारों को देखना बहुत पसंद था। एक रात उसे खेत में एक चमकता हुआ पत्थर मिला। पत्थर से धीमी आवाज़ आई, क्या तुम मेरी मदद करोगे? आरव ने हिम्मत दिखाई और उस रहस्यमयी रोशनी के पीछे चल पड़ा।";
+ makeScenes();
+}
+
+function makeScenes(){
+ const text=document.getElementById("story").value.trim();
+ if(!text){alert("पहले कहानी लिखें।");return;}
+ scenes=text.split(/(?<=[।.!?])\s+|\n+/).filter(x=>x.trim());
+ const box=document.getElementById("scenes");
+ box.innerHTML="";
+ scenes.forEach((s,i)=>{
+  const div=document.createElement("div");
+  div.className="scene";
+  div.textContent="दृश्य "+(i+1)+": "+s;
+  box.appendChild(div);
+ });
+ current=0;
+ drawScene();
+ document.getElementById("status").textContent=
+ scenes.length+" दृश्य तैयार हैं।";
+}
+
+function speakAll(){
+ if(!scenes.length){makeScenes();if(!scenes.length)return;}
+ stopVoice();
+ let i=0;
+ function next(){
+  if(i>=scenes.length){
+   document.getElementById("status").textContent="कहानी पूरी हुई!";
+   return;
+  }
+  current=i;
+  drawScene();
+  const utterance=new SpeechSynthesisUtterance(scenes[i]);
+  utterance.lang="hi-IN";
+  const voiceIndex=Number(document.getElementById("voice").value);
+  if(voices[voiceIndex])utterance.voice=voices[voiceIndex];
+  utterance.rate=0.9;
+  utterance.pitch=1;
+  utterance.onend=()=>{i++;next();};
+  utterance.onerror=()=>{document.getElementById("status").textContent="आवाज़ चलाने में समस्या आई।";};
+  document.getElementById("status").textContent=
+  "दृश्य "+(i+1)+" सुनाया जा रहा है...";
+  speechSynthesis.speak(utterance);
+ }
+ next();
+}
+
+function stopVoice(){
+ speechSynthesis.cancel();
+ document.getElementById("status").textContent="आवाज़ रोक दी गई।";
+}
+
+function resizeCanvas(){
+ const f=document.getElementById("format").value;
+ if(f==="9:16"){canvas.width=720;canvas.height=1280;}
+ else{canvas.width=1280;canvas.height=720;}
+ drawScene();
+}
+
+function drawScene(){
+ const w=canvas.width,h=canvas.height;
+ const gradient=ctx.createLinearGradient(0,0,w,h);
+ gradient.addColorStop(0,"#162b4b");
+ gradient.addColorStop(1,"#633b69");
+ ctx.fillStyle=gradient;
+ ctx.fillRect(0,0,w,h);
+
+ ctx.fillStyle="#ffd27d";
+ ctx.textAlign="center";
+ ctx.font="bold "+Math.round(w*0.045)+"px Arial";
+ ctx.fillText("हिंदी कहानी",w/2,h*0.17);
+
+ const text=scenes[current]||"अपनी कहानी लिखें";
+ ctx.fillStyle="white";
+ ctx.font=Math.round(w*0.035)+"px Arial";
+
+ const words=text.split(/\s+/);
+ let lines=[],line="";
+ words.forEach(word=>{
+  let test=line?line+" "+word:word;
+  if(ctx.measureText(test).width>w*0.8){
+   lines.push(line);line=word;
+  }else line=test;
+ });
+ if(line)lines.push(line);
+ let y=h/2-(Math.min(lines.length,8)*w*0.05)/2;
+ lines.slice(0,8).forEach(l=>{
+  ctx.fillText(l,w/2,y);
+  y+=w*0.05;
+ });
+ ctx.fillStyle="#ffffff";
+ ctx.font=Math.round(w*0.02)+"px Arial";
+ ctx.fillText("दृश्य "+(current+1)+" / "+Math.max(scenes.length,1),w/2,h*0.92);
+}
+
+async function exportVideo(){
+ if(!scenes.length){alert("पहले दृश्य बनाएं।");return;}
+ if(!canvas.captureStream||!window.MediaRecorder){
+  alert("इस ब्राउज़र में Video Export समर्थित नहीं है। Chrome या Edge इस्तेमाल करें।");
+  return;
+ }
+ const stream=canvas.captureStream(25);
+ const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+ ?"video/webm;codecs=vp9":"video/webm";
+ const recorder=new MediaRecorder(stream,{mimeType:mime});
+ const chunks=[];
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ recorder.onstop=()=>{
+  const blob=new Blob(chunks,{type:"video/webm"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="hindi-story-video.webm";
+  a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById("status").textContent="वीडियो डाउनलोड हो गया!";
+ };
+ recorder.start();
+ let i=0;
+ function frame(){
+  if(i>=scenes.length){
+   recorder.stop();stream.getTracks().forEach(t=>t.stop());return;
+  }
+  current=i++;
+  drawScene();
+  document.getElementById("status").textContent=
+  "वीडियो बनाया जा रहा है: "+i+"/"+scenes.length;
+  setTimeout(frame,3500);
+ }
+ frame();
+}
+</script>
+</body>
+</html>
+
