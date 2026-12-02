@@ -6,129 +6,220 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hindi AI Storytelling Studio</title>
 <style>
-:root{--bg:#101322;--panel:#191f33;--text:#f7f7fb;--muted:#aab2c8;--accent:#8b6cff;--border:#303952}
+:root {
+  --bg:#101322;
+  --panel:#191f33;
+  --text:#f7f7fb;
+  --muted:#aab2c8;
+  --accent:#8b6cff;
+  --border:#303952;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Devanagari",sans-serif}
-header{padding:22px 16px;text-align:center;background:linear-gradient(120deg,#38236e,#172d55)}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,"Noto Sans Devanagari",sans-serif
+}
+header{
+  padding:25px 15px;text-align:center;
+  background:linear-gradient(120deg,#38236e,#172d55)
+}
 header h1{margin:0 0 8px;font-size:25px}
 header p{margin:0;color:#ddd}
 main{max-width:1000px;margin:22px auto;padding:0 14px}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:16px}
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:15px;padding:18px;margin-bottom:16px
+}
 h2{font-size:18px;margin:0 0 14px}
-label{display:block;margin:12px 0 7px;color:#dce1f1;font-size:14px}
-textarea,select,input{width:100%;padding:12px;border-radius:9px;border:1px solid var(--border);background:#0e1425;color:white;font-size:15px}
+label{
+  display:block;margin:12px 0 7px;
+  color:#dce1f1;font-size:14px
+}
+textarea,select,input{
+  width:100%;padding:12px;border-radius:9px;
+  border:1px solid var(--border);
+  background:#0e1425;color:white;font-size:15px
+}
 textarea{min-height:180px;resize:vertical;line-height:1.7}
-button{padding:11px 15px;border:0;border-radius:9px;background:var(--accent);color:white;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0}
+input[type=range]{padding:0;accent-color:var(--accent)}
+button{
+  padding:11px 15px;border:0;border-radius:9px;
+  background:var(--accent);color:white;font-weight:bold;
+  cursor:pointer;margin:5px 5px 5px 0
+}
 button.secondary{background:#303b59}
+button.danger{background:#a33b55}
 button:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:12px;flex-wrap:wrap}
 .row>div{flex:1;min-width:190px}
-.status{background:#10182b;border-radius:9px;padding:12px;color:#c9d4f5;font-size:14px;line-height:1.6;white-space:pre-wrap}
-.scene{padding:12px;border:1px solid var(--border);border-radius:10px;margin:9px 0;background:#11182a}
-.scene p{line-height:1.6;margin:7px 0}
+.status{
+  background:#10182b;border-radius:9px;padding:12px;
+  color:#c9d4f5;font-size:14px;line-height:1.7;
+  white-space:pre-wrap
+}
+.scene{
+  padding:12px;border:1px solid var(--border);
+  border-radius:10px;margin:9px 0;background:#11182a
+}
+.scene p{line-height:1.7;margin:7px 0}
 .scene button{font-size:12px}
-canvas{width:100%;height:auto;background:#080b16;border-radius:10px;display:block}
-small{color:var(--muted);line-height:1.6}
+canvas{
+  width:100%;height:auto;background:#080b16;
+  border-radius:10px;display:block
+}
+small{color:var(--muted);line-height:1.7}
 footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
+.rangeValue{color:#c8baff;font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
-<h1>🎙️ Hindi AI Storytelling Studio</h1>
-<p>Hindi Stories • Voice Preview • Scene Maker • Video Export</p>
+  <h1>🎙️ Hindi AI Storytelling Studio</h1>
+  <p>Hindi Stories • Voice Studio • Scene Maker • Video Export</p>
 </header>
 
 <main>
-<section class="panel">
-<h2>1. अपनी कहानी लिखें</h2>
-<textarea id="story" placeholder="यहाँ अपनी हिंदी कहानी लिखें...
 
-उदाहरण: एक छोटे से गाँव में राम नाम का एक लड़का रहता था। उसे नई-नई कहानियाँ सुनना बहुत पसंद था।"></textarea>
-<div class="row">
-<div>
-<label>वीडियो का आकार</label>
-<select id="videoSize">
-<option value="1280x720">YouTube Landscape (16:9)</option>
-<option value="1080x1920">YouTube Shorts (9:16)</option>
-<option value="1080x1080">Square (1:1)</option>
-</select>
-</div>
-<div>
-<label>प्रति सीन टेक्स्ट</label>
-<select id="sceneLength">
-<option value="180">छोटा</option>
-<option value="300" selected>मध्यम</option>
-<option value="500">लंबा</option>
-</select>
-</div>
-</div>
-<button id="makeScenes">कहानी को Scenes में बाँटें</button>
+<section class="panel">
+  <h2>1. अपनी कहानी लिखें</h2>
+  <textarea id="story" placeholder="यहाँ अपनी हिंदी कहानी लिखें...
+
+उदाहरण: एक छोटे से गाँव में राम नाम का एक लड़का रहता था।"></textarea>
+
+  <div class="row">
+    <div>
+      <label>वीडियो का आकार</label>
+      <select id="videoSize">
+        <option value="1280x720">YouTube Landscape (16:9)</option>
+        <option value="1080x1920">YouTube Shorts (9:16)</option>
+        <option value="1080x1080">Square (1:1)</option>
+      </select>
+    </div>
+    <div>
+      <label>प्रति Scene टेक्स्ट</label>
+      <select id="sceneLength">
+        <option value="180">छोटा</option>
+        <option value="300" selected>मध्यम</option>
+        <option value="500">लंबा</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="makeScenes">✂️ कहानी को Scenes में बाँटें</button>
 </section>
 
 <section class="panel">
-<h2>2. AI Voice Studio</h2>
-<div class="row">
-<div>
-<label>आवाज़ का इंजन</label>
-<select id="engine">
-<option value="browser">Browser Hindi Voice</option>
-<option value="piper">Piper AI Voice</option>
-</select>
-</div>
-<div>
-<label>आवाज़ चुनें</label>
-<select id="voiceSelect">
-<option value="">पहले आवाज़ें लोड करें</option>
-</select>
-</div>
-</div>
-<button id="loadVoices">आवाज़ें लोड करें</button>
-<button id="testVoice" class="secondary">आवाज़ टेस्ट करें</button>
-<div id="voiceStatus" class="status">आवाज़ें लोड करने के लिए बटन दबाएँ।</div>
-<p><small>Browser voice आपके डिवाइस/ब्राउज़र में उपलब्ध आवाज़ों पर निर्भर है। Piper मॉडल पहली बार डाउनलोड हो सकता है और इंटरनेट की जरूरत पड़ सकती है।</small></p>
+  <h2>2. Hindi Voice Studio</h2>
+
+  <div class="row">
+    <div>
+      <label>Voice भाषा</label>
+      <select id="languageFilter">
+        <option value="hi">केवल Hindi Voices</option>
+        <option value="all">सभी उपलब्ध Voices</option>
+      </select>
+    </div>
+    <div>
+      <label>आवाज़ चुनें</label>
+      <select id="voiceSelect">
+        <option value="">पहले आवाज़ें लोड करें</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="loadVoices">🔄 आवाज़ें लोड करें</button>
+  <button id="testVoice" class="secondary">▶ आवाज़ टेस्ट</button>
+  <button id="stopVoice" class="danger">⏹ आवाज़ बंद करें</button>
+
+  <div class="row">
+    <div>
+      <label>बोलने की गति: <span id="rateValue" class="rangeValue">0.90</span></label>
+      <input id="rate" type="range" min="0.65" max="1.25" step="0.05" value="0.90">
+    </div>
+    <div>
+      <label>Pitch / आवाज़ की टोन: <span id="pitchValue" class="rangeValue">1.00</span></label>
+      <input id="pitch" type="range" min="0.60" max="1.50" step="0.05" value="1">
+    </div>
+  </div>
+
+  <div id="voiceStatus" class="status">
+आवाज़ें लोड करने के लिए बटन दबाएँ।
+  </div>
+
+  <p><small>
+  ध्यान दें: Browser में उपलब्ध आवाज़ें आपके कंप्यूटर और Chrome पर निर्भर करती हैं।
+  Pitch बदलने से आवाज़ की टोन बदलती है, असली Male/Female voice नहीं।
+  </small></p>
 </section>
 
 <section class="panel">
-<h2>3. कहानी के Scenes</h2>
-<div id="sceneList" class="status">अभी कोई Scene नहीं बना है। पहले कहानी लिखें और Scenes बनाएँ।</div>
+  <h2>3. कहानी सुनें</h2>
+  <button id="speakAll">▶ पूरी कहानी सुनें</button>
+  <button id="pauseVoice" class="secondary">⏸ Pause</button>
+  <button id="resumeVoice" class="secondary">▶ Resume</button>
+  <div id="storyStatus" class="status">कहानी तैयार होने पर यहाँ स्थिति दिखेगी।</div>
 </section>
 
 <section class="panel">
-<h2>4. Video Preview और Export</h2>
-<canvas id="preview" width="1280" height="720"></canvas>
-<div class="row">
-<div>
-<label>वीडियो की गति (सेकंड प्रति Scene)</label>
-<input id="sceneDuration" type="number" min="2" max="20" value="5">
-</div>
-</div>
-<button id="previewBtn">Preview चलाएँ</button>
-<button id="exportBtn">वीडियो Export करें</button>
-<div id="exportStatus" class="status">वीडियो बनाने के लिए Scenes तैयार करें।</div>
-<p><small>नोट: इस संस्करण का WebM export टेक्स्ट Scenes वाला वीडियो बनाता है। इसमें narration audio शामिल नहीं है।</small></p>
+  <h2>4. कहानी के Scenes</h2>
+  <div id="sceneList" class="status">
+अभी कोई Scene नहीं बना है। पहले कहानी लिखें।
+  </div>
 </section>
+
+<section class="panel">
+  <h2>5. Video Preview और Export</h2>
+
+  <canvas id="preview" width="1280" height="720"></canvas>
+
+  <div class="row">
+    <div>
+      <label>हर Scene की अवधि (सेकंड)</label>
+      <input id="sceneDuration" type="number" min="2" max="30" value="5">
+    </div>
+  </div>
+
+  <button id="previewBtn">▶ Preview चलाएँ</button>
+  <button id="exportBtn">🎬 Video Export करें</button>
+  <button id="stopPreview" class="danger">⏹ Preview बंद करें</button>
+
+  <div id="exportStatus" class="status">
+वीडियो बनाने के लिए पहले Scenes तैयार करें।
+  </div>
+
+  <p><small>
+  इस संस्करण में WebM वीडियो में Scenes का टेक्स्ट होगा।
+  Browser की Speech Synthesis आवाज़ को सीधे WebM में रिकॉर्ड नहीं किया जा सकता।
+  इसलिए वीडियो में narration audio अपने आप शामिल नहीं होगा।
+  </small></p>
+</section>
+
 </main>
 
-<footer>Hindi AI Storytelling Studio • Free browser-based version</footer>
+<footer>
+Hindi AI Storytelling Studio • Free Browser Version
+</footer>
 
-<script type="module">
-import * as Piper from "https://esm.sh/@mintplex-labs/piper-tts-web@1.0.5";
-
+<script>
 const $ = id => document.getElementById(id);
-let scenes = [];
-let browserVoices = [];
-let piperVoices = {};
-let piperReady = false;
-let currentAudioUrl = null;
-let previewTimer = null;
 
-function setStatus(id, message) {
+let scenes = [];
+let voices = [];
+let previewTimer = null;
+let exportTimer = null;
+let speakingScene = 0;
+let isStoryPlaying = false;
+
+function status(id, message) {
   $(id).textContent = message;
 }
 
+// कहानी को Scenes में बाँटना
 function splitIntoScenes(text, maxLength) {
   const paragraphs = text.split(/\n+/).map(x => x.trim()).filter(Boolean);
   const sentences = [];
+
   paragraphs.forEach(p => {
     const parts = p.match(/[^।!?]+[।!?]?/g) || [p];
     parts.forEach(s => {
@@ -140,7 +231,7 @@ function splitIntoScenes(text, maxLength) {
   let current = "";
 
   sentences.forEach(sentence => {
-    if (current && (current.length + sentence.length + 1 > maxLength)) {
+    if (current && current.length + sentence.length + 1 > maxLength) {
       result.push(current.trim());
       current = "";
     }
@@ -150,6 +241,24 @@ function splitIntoScenes(text, maxLength) {
   if (current.trim()) result.push(current.trim());
   return result;
 }
+
+$("makeScenes").addEventListener("click", () => {
+  const text = $("story").value.trim();
+
+  if (!text) {
+    alert("पहले अपनी कहानी लिखें।");
+    return;
+  }
+
+  stopSpeech();
+  scenes = splitIntoScenes(text, Number($("sceneLength").value));
+
+  renderScenes();
+  drawScene(0);
+
+  status("exportStatus", scenes.length + " Scenes तैयार हैं।");
+  status("storyStatus", "कहानी तैयार है। अब इसे सुन सकते हैं।");
+});
 
 function renderScenes() {
   const holder = $("sceneList");
@@ -165,213 +274,191 @@ function renderScenes() {
     div.className = "scene";
 
     const heading = document.createElement("strong");
-    heading.textContent = `Scene ${index + 1}`;
+    heading.textContent = "Scene " + (index + 1);
 
     const para = document.createElement("p");
     para.textContent = scene;
 
-    const previewButton = document.createElement("button");
-    previewButton.className = "secondary";
-    previewButton.textContent = "इस Scene को सुनें";
-    previewButton.addEventListener("click", () => speakText(scene));
+    const listen = document.createElement("button");
+    listen.className = "secondary";
+    listen.textContent = "🔊 Scene सुनें";
+    listen.addEventListener("click", () => speakText(scene));
 
-    const showButton = document.createElement("button");
-    showButton.className = "secondary";
-    showButton.textContent = "Preview में दिखाएँ";
-    showButton.addEventListener("click", () => drawScene(index));
+    const show = document.createElement("button");
+    show.className = "secondary";
+    show.textContent = "👁 Preview";
+    show.addEventListener("click", () => drawScene(index));
 
-    div.append(heading, para, previewButton, showButton);
+    div.append(heading, para, listen, show);
     holder.appendChild(div);
   });
 }
 
-$("makeScenes").addEventListener("click", () => {
-  const text = $("story").value.trim();
-  if (!text) {
-    alert("पहले अपनी कहानी लिखें।");
+// Browser voices
+function loadVoices() {
+  if (!("speechSynthesis" in window)) {
+    status("voiceStatus", "इस Browser में Speech Synthesis उपलब्ध नहीं है। Chrome या Edge इस्तेमाल करें।");
     return;
   }
-  scenes = splitIntoScenes(text, Number($("sceneLength").value));
-  renderScenes();
-  drawScene(0);
-  setStatus("exportStatus", `${scenes.length} Scenes तैयार हैं।`);
-});
 
-function loadBrowserVoices() {
-  return new Promise(resolve => {
-    const get = () => {
-      browserVoices = speechSynthesis.getVoices();
-      resolve(browserVoices);
-    };
-    get();
-    if (!browserVoices.length) {
-      speechSynthesis.addEventListener("voiceschanged", get, {once:true});
-      setTimeout(get, 1200);
-    }
-  });
-}
+  voices = speechSynthesis.getVoices();
+  const filter = $("languageFilter").value;
+  const list = filter === "hi"
+    ? voices.filter(v => (v.lang || "").toLowerCase().startsWith("hi"))
+    : voices;
 
-async function loadAllVoices() {
   const select = $("voiceSelect");
+  const oldValue = select.value;
   select.innerHTML = "";
 
-  const engine = $("engine").value;
+  list.forEach((voice, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = voice.name + " (" + voice.lang + ")" +
+      (voice.default ? " — Default" : "");
+    select.appendChild(option);
+  });
 
-  if (engine === "browser") {
-    await loadBrowserVoices();
-    const hindi = browserVoices.filter(v =>
-      (v.lang || "").toLowerCase().startsWith("hi")
-    );
-
-    const list = hindi.length ? hindi : browserVoices;
-
-    list.forEach(v => {
-      const option = document.createElement("option");
-      option.value = v.name;
-      option.textContent = `${v.name} (${v.lang})`;
-      select.appendChild(option);
-    });
-
-    if (hindi.length) {
-      setStatus("voiceStatus", `मिली हुई Hindi browser voices: ${hindi.length}\nअब आवाज़ टेस्ट कर सकते हैं।`);
-    } else {
-      setStatus("voiceStatus", `इस डिवाइस में अलग Hindi browser voice नहीं मिली। उपलब्ध voices: ${browserVoices.length}\nChrome में Hindi language/voice उपलब्ध होने पर यहाँ दिख सकती है।`);
-    }
-    return;
+  if (oldValue && Number(oldValue) < list.length) {
+    select.value = oldValue;
   }
 
-  setStatus("voiceStatus", "Piper की voice list लोड हो रही है...");
-  try {
-    piperVoices = await Piper.voices();
-    piperReady = true;
+  window.currentVoiceList = list;
 
-    const entries = Object.entries(piperVoices || {});
-    const hindi = entries.filter(([id, info]) => {
-      const value = `${id} ${JSON.stringify(info)}`.toLowerCase();
-      return value.includes("hi_in") || value.includes("hindi");
-    });
-
-    if (!hindi.length) {
-      setStatus("voiceStatus",
-        "Piper library से Hindi voice IDs नहीं मिलीं।\n" +
-        "Library ने " + entries.length + " voices बताईं, लेकिन उनमें Hindi नाम/ID नहीं मिली।\n\n" +
-        "यह voice ID की spelling की समस्या नहीं है। इस library की उपलब्ध सूची में Hindi मॉडल शामिल नहीं दिख रहा।\n" +
-        "Browser Hindi Voice विकल्प चुनकर फिलहाल आवाज़ सुनें।"
-      );
-      const option = document.createElement("option");
-      option.value = "";
-      option.textContent = "कोई Hindi Piper voice उपलब्ध नहीं";
-      select.appendChild(option);
-      return;
-    }
-
-    hindi.forEach(([id, info]) => {
-      const option = document.createElement("option");
-      option.value = id;
-      option.textContent = `${id} ${info?.name || ""}`;
-      select.appendChild(option);
-    });
-
-    setStatus("voiceStatus", `Piper Hindi voices मिलीं: ${hindi.length}\nपहली बार मॉडल डाउनलोड होगा।`);
-  } catch (error) {
-    setStatus("voiceStatus", "Piper load नहीं हो पाया:\n" + error.message);
+  if (list.length) {
+    status("voiceStatus",
+      "कुल उपलब्ध आवाज़ें: " + voices.length +
+      "\nइस फ़िल्टर में: " + list.length +
+      "\nआवाज़ चुनकर टेस्ट करें।");
+  } else {
+    status("voiceStatus",
+      "इस डिवाइस में Hindi voice नहीं मिली।\nChrome की भाषा और सिस्टम की Text-to-Speech settings जाँचें।");
   }
 }
 
-$("loadVoices").addEventListener("click", loadAllVoices);
-$("engine").addEventListener("change", loadAllVoices);
+$("loadVoices").addEventListener("click", loadVoices);
+$("languageFilter").addEventListener("change", loadVoices);
 
-async function speakText(text) {
-  if (!text.trim()) return;
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = loadVoices;
+  setTimeout(loadVoices, 500);
+}
 
-  if ($("engine").value === "browser") {
-    await loadBrowserVoices();
-    speechSynthesis.cancel();
+$("rate").addEventListener("input", () => {
+  $("rateValue").textContent = Number($("rate").value).toFixed(2);
+});
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    const selected = $("voiceSelect").value;
-    const voice = browserVoices.find(v => v.name === selected);
+$("pitch").addEventListener("input", () => {
+  $("pitchValue").textContent = Number($("pitch").value).toFixed(2);
+});
 
-    if (voice) utterance.voice = voice;
-    utterance.lang = voice?.lang || "hi-IN";
-    utterance.rate = 0.92;
-    utterance.pitch = 1;
-
-    utterance.onerror = event => {
-      setStatus("voiceStatus", "Browser voice error: " + event.error);
-    };
-
-    speechSynthesis.speak(utterance);
+// आवाज़ चलाना
+function speakText(text, onEnd) {
+  if (!("speechSynthesis" in window)) {
+    status("voiceStatus", "इस Browser में आवाज़ की सुविधा नहीं है।");
     return;
   }
 
-  const voiceId = $("voiceSelect").value;
-  if (!voiceId || !piperReady) {
-    alert("पहले Piper Hindi voice उपलब्ध होने की पुष्टि करें।");
-    return;
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const list = window.currentVoiceList || [];
+  const selected = $("voiceSelect").value;
+
+  if (selected !== "" && list[Number(selected)]) {
+    utterance.voice = list[Number(selected)];
+    utterance.lang = utterance.voice.lang;
+  } else {
+    utterance.lang = "hi-IN";
   }
 
-  try {
-    setStatus("voiceStatus", "Piper आवाज़ तैयार कर रहा है...");
-    const wav = await Piper.predict({text, voiceId});
-    if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
-    currentAudioUrl = URL.createObjectURL(wav);
-    const audio = new Audio(currentAudioUrl);
-    audio.onended = () => setStatus("voiceStatus", "Piper playback पूरा हुआ।");
-    await audio.play();
-    setStatus("voiceStatus", "Piper Hindi voice चल रही है।");
-  } catch (error) {
-    setStatus("voiceStatus", "Piper speech error:\n" + error.message);
-  }
+  utterance.rate = Number($("rate").value);
+  utterance.pitch = Number($("pitch").value);
+  utterance.volume = 1;
+
+  utterance.onstart = () => {
+    status("voiceStatus", "आवाज़ चल रही है...");
+  };
+
+  utterance.onend = () => {
+    status("voiceStatus", "आवाज़ पूरी हुई।");
+    if (onEnd) onEnd();
+  };
+
+  utterance.onerror = event => {
+    status("voiceStatus", "Voice error: " + event.error);
+    if (onEnd) onEnd();
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+function stopSpeech() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  isStoryPlaying = false;
+  status("storyStatus", "आवाज़ बंद कर दी गई।");
 }
 
 $("testVoice").addEventListener("click", () => {
   speakText("नमस्कार! आपका स्वागत है। यह हिंदी आवाज़ का परीक्षण है।");
 });
 
+$("stopVoice").addEventListener("click", stopSpeech);
+
+$("speakAll").addEventListener("click", () => {
+  if (!scenes.length) {
+    alert("पहले Scenes बनाएँ।");
+    return;
+  }
+
+  speechSynthesis.cancel();
+  speakingScene = 0;
+  isStoryPlaying = true;
+  playNextScene();
+});
+
+function playNextScene() {
+  if (!isStoryPlaying || speakingScene >= scenes.length) {
+    isStoryPlaying = false;
+    status("storyStatus", "पूरी कहानी सुन ली गई।");
+    return;
+  }
+
+  const current = speakingScene + 1;
+  status("storyStatus", "Scene " + current + " / " + scenes.length + " चल रहा है।");
+
+  speakText(scenes[speakingScene], () => {
+    speakingScene++;
+    if (isStoryPlaying) {
+      setTimeout(playNextScene, 350);
+    }
+  });
+}
+
+$("pauseVoice").addEventListener("click", () => {
+  if ("speechSynthesis" in window) speechSynthesis.pause();
+  status("storyStatus", "आवाज़ Pause है।");
+});
+
+$("resumeVoice").addEventListener("click", () => {
+  if ("speechSynthesis" in window) speechSynthesis.resume();
+});
+
+// Canvas
 function setupCanvas() {
-  const [w,h] = $("videoSize").value.split("x").map(Number);
+  const [w, h] = $("videoSize").value.split("x").map(Number);
   const canvas = $("preview");
   canvas.width = w;
   canvas.height = h;
   return canvas;
 }
 
-function drawScene(index) {
-  if (!scenes.length) return;
-
-  const canvas = setupCanvas();
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-
-  const gradient = ctx.createLinearGradient(0,0,w,h);
-  gradient.addColorStop(0,"#101b3a");
-  gradient.addColorStop(1,"#45236b");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0,0,w,h);
-
-  ctx.fillStyle = "rgba(255,255,255,.08)";
-  ctx.beginPath();
-  ctx.arc(w*.85,h*.18,Math.min(w,h)*.13,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffffff";
-  ctx.textAlign = "center";
-  ctx.font = `bold ${Math.round(w*.035)}px Arial`;
-  ctx.fillText("हिंदी कहानी", w/2, h*.16);
-
-  ctx.font = `${Math.round(w*.027)}px Arial`;
-  ctx.fillStyle = "#d8d9ff";
-  ctx.fillText(`Scene ${index+1} / ${scenes.length}`, w/2, h*.25);
-
-  const text = scenes[index];
-  const maxWidth = w*.78;
+function wrapText(ctx, text, maxWidth) {
   const words = text.split(/\s+/);
   const lines = [];
   let line = "";
-  ctx.font = `bold ${Math.round(w*.034)}px Arial`;
 
-  for (const word of words) {
+  words.forEach(word => {
     const test = line ? line + " " + word : word;
     if (ctx.measureText(test).width > maxWidth && line) {
       lines.push(line);
@@ -379,27 +466,84 @@ function drawScene(index) {
     } else {
       line = test;
     }
-  }
-  if (line) lines.push(line);
-
-  const lineHeight = Math.round(w*.052);
-  const startY = h/2 - (lines.length*lineHeight)/2;
-
-  lines.forEach((lineText,i) => {
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(lineText,w/2,startY+i*lineHeight);
   });
 
-  ctx.font = `${Math.round(w*.018)}px Arial`;
-  ctx.fillStyle = "#c6c8e7";
-  ctx.fillText("Hindi AI Storytelling Studio",w/2,h*.92);
+  if (line) lines.push(line);
+  return lines;
 }
 
+function drawScene(index) {
+  if (!scenes.length) return;
+
+  const canvas = setupCanvas();
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+
+  const gradient = ctx.createLinearGradient(0, 0, w, h);
+  gradient.addColorStop(0, "#101b3a");
+  gradient.addColorStop(1, "#45236b");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, w, h);
+
+  // Decorative circle
+  ctx.fillStyle = "rgba(255,255,255,.08)";
+  ctx.beginPath();
+  ctx.arc(w * .85, h * .18, Math.min(w, h) * .13, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold " + Math.round(w * .035) + "px Arial";
+  ctx.fillText("हिंदी कहानी", w / 2, h * .14);
+
+  ctx.fillStyle = "#d8d9ff";
+  ctx.font = Math.round(w * .022) + "px Arial";
+  ctx.fillText("Scene " + (index + 1) + " / " + scenes.length, w / 2, h * .23);
+
+  const text = scenes[index];
+  const maxWidth = w * .80;
+
+  let fontSize = Math.round(w * .034);
+  let lines = [];
+
+  // Text को canvas में फिट करना
+  for (let attempt = 0; attempt < 5; attempt++) {
+    ctx.font = "bold " + fontSize + "px Arial";
+    lines = wrapText(ctx, text, maxWidth);
+
+    const lineHeight = fontSize * 1.55;
+    if (lines.length * lineHeight < h * .55) break;
+    fontSize = Math.max(18, Math.round(fontSize * .85));
+  }
+
+  ctx.font = "bold " + fontSize + "px Arial";
+  ctx.fillStyle = "#ffffff";
+
+  const lineHeight = fontSize * 1.55;
+  const startY = h / 2 - (lines.length * lineHeight) / 2;
+
+  lines.forEach((line, i) => {
+    ctx.fillText(line, w / 2, startY + i * lineHeight);
+  });
+
+  ctx.font = Math.round(w * .018) + "px Arial";
+  ctx.fillStyle = "#c6c8e7";
+  ctx.fillText("Hindi AI Storytelling Studio", w / 2, h * .93);
+}
+
+// Preview
 $("previewBtn").addEventListener("click", () => {
-  if (!scenes.length) return alert("पहले कहानी के Scenes बनाएँ।");
-  let index = 0;
+  if (!scenes.length) {
+    alert("पहले Scenes बनाएँ।");
+    return;
+  }
+
   clearInterval(previewTimer);
+  let index = 0;
   drawScene(index);
+
   previewTimer = setInterval(() => {
     index++;
     if (index >= scenes.length) {
@@ -407,69 +551,116 @@ $("previewBtn").addEventListener("click", () => {
       return;
     }
     drawScene(index);
-  }, Math.max(2, Number($("sceneDuration").value))*1000);
+  }, Math.max(2, Number($("sceneDuration").value) || 5) * 1000);
 });
 
-$("exportBtn").addEventListener("click", async () => {
-  if (!scenes.length) return alert("पहले कहानी के Scenes बनाएँ।");
+$("stopPreview").addEventListener("click", () => {
+  clearInterval(previewTimer);
+  clearInterval(exportTimer);
+  status("exportStatus", "Preview / Export रोक दिया गया।");
+});
 
-  const canvas = setupCanvas();
-  const ctx = canvas.getContext("2d");
-  const fps = 30;
-  const seconds = Math.max(2, Number($("sceneDuration").value));
-  const stream = canvas.captureStream(fps);
-
-  if (!window.MediaRecorder) {
-    alert("इस browser में WebM video recording उपलब्ध नहीं है। Chrome इस्तेमाल करें।");
+// Video Export
+$("exportBtn").addEventListener("click", () => {
+  if (!scenes.length) {
+    alert("पहले कहानी के Scenes बनाएँ।");
     return;
   }
 
+  const canvas = setupCanvas();
+
+  if (!canvas.captureStream || !window.MediaRecorder) {
+    alert("इस Browser में WebM Export उपलब्ध नहीं है। Chrome या Edge इस्तेमाल करें।");
+    return;
+  }
+
+  clearInterval(previewTimer);
+  clearInterval(exportTimer);
+
+  const fps = 30;
+  const seconds = Math.max(2, Number($("sceneDuration").value) || 5);
+  const stream = canvas.captureStream(fps);
+
   let recorder;
+  const mimeTypes = [
+    "video/webm;codecs=vp9",
+    "video/webm;codecs=vp8",
+    "video/webm"
+  ];
+
+  const supported = mimeTypes.find(type => MediaRecorder.isTypeSupported(type));
+
   try {
-    recorder = new MediaRecorder(stream, {mimeType:"video/webm"});
-  } catch {
-    recorder = new MediaRecorder(stream);
+    recorder = supported
+      ? new MediaRecorder(stream, {mimeType: supported})
+      : new MediaRecorder(stream);
+  } catch (error) {
+    stream.getTracks().forEach(t => t.stop());
+    alert("Video recorder शुरू नहीं हो पाया: " + error.message);
+    return;
   }
 
   const chunks = [];
-  recorder.ondataavailable = e => {
-    if (e.data && e.data.size) chunks.push(e.data);
+
+  recorder.ondataavailable = event => {
+    if (event.data && event.data.size) chunks.push(event.data);
+  };
+
+  recorder.onerror = event => {
+    status("exportStatus", "Export error: " + (event.error?.message || "अज्ञात समस्या"));
   };
 
   recorder.onstop = () => {
-    const blob = new Blob(chunks, {type:"video/webm"});
+    const blob = new Blob(chunks, {type: recorder.mimeType || "video/webm"});
     const url = URL.createObjectURL(blob);
+
     const a = document.createElement("a");
     a.href = url;
     a.download = "hindi-story-video.webm";
+    document.body.appendChild(a);
     a.click();
-    setStatus("exportStatus", "वीडियो Export हो गया। यह WebM video है और इसमें narration audio शामिल नहीं है।");
+    a.remove();
+
+    status("exportStatus",
+      "वीडियो Export हो गया!\n" +
+      "फ़ाइल: hindi-story-video.webm\n" +
+      "ध्यान दें: इसमें narration audio शामिल नहीं है।");
+
     stream.getTracks().forEach(track => track.stop());
     setTimeout(() => URL.revokeObjectURL(url), 30000);
+    $("exportBtn").disabled = false;
   };
 
   $("exportBtn").disabled = true;
-  setStatus("exportStatus", "वीडियो बनाया जा रहा है... कृपया इस टैब को खुला रखें।");
+  status("exportStatus", "वीडियो बनाया जा रहा है। टैब खुला रखें...");
 
   recorder.start();
 
   let index = 0;
   drawScene(index);
 
-  const timer = setInterval(() => {
+  exportTimer = setInterval(() => {
     index++;
+
     if (index >= scenes.length) {
-      clearInterval(timer);
-      setTimeout(() => recorder.stop(), 300);
-      $("exportBtn").disabled = false;
+      clearInterval(exportTimer);
+      setTimeout(() => {
+        if (recorder.state !== "inactive") recorder.stop();
+      }, 400);
       return;
     }
+
     drawScene(index);
-  }, seconds*1000);
+    status("exportStatus",
+      "वीडियो बनाया जा रहा है...\nScene " + (index + 1) + " / " + scenes.length);
+  }, seconds * 1000);
 });
 
-loadBrowserVoices();
-drawScene(0);
+// Initial setup
+if ("speechSynthesis" in window) {
+  setTimeout(loadVoices, 700);
+}
+
 </script>
 </body>
 </html>
